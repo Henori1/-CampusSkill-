@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusSkill — платформа обмена навыками</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1a1d29;--muted:#6b7280;--brand:#5b5bd6;--brand2:#8b5cf6;--ok:#16a34a;--warn:#f59e0b;--line:#e5e7eb;--radius:16px}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#5b5bd6,#8b5cf6);color:#fff;padding:18px 24px;position:sticky;top:0;z-index:10}
+.top{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:22px;letter-spacing:.3px}
+.logo span{background:#fff;color:#5b5bd6;border-radius:8px;padding:2px 8px;margin-right:8px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button{border:0;border-radius:999px;padding:9px 16px;background:rgba(255,255,255,.2);color:#fff;cursor:pointer;font-weight:600}
+nav button.active,nav button:hover{background:#fff;color:#5b5bd6}
+.role{margin-left:auto;display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.15);padding:6px;border-radius:999px}
+.role button{border:0;border-radius:999px;padding:7px 12px;cursor:pointer}
+.wrap{max-width:1200px;margin:0 auto;padding:20px 16px 60px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:18px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 6px 20px rgba(0,0,0,.05)}
+.filters h3,.cab h3{margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px}
+.chip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.wcard{overflow:hidden;display:flex;flex-direction:column}
+.wcard .cover{height:120px;border-radius:12px;background:linear-gradient(135deg,#e0e7ff,#f5d0fe);display:flex;align-items:flex-end;padding:10px;font-weight:800}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.badge{font-size:12px;background:#eef2ff;color:#4338ca;border-radius:999px;padding:3px 9px;font-weight:700}
+.badge.free{background:#dcfce7;color:#166534}.badge.paid{background:#fef9c3;color:#854d0e}.badge.online{background:#e0f2fe;color:#075985}
+.meta{color:var(--muted);font-size:13px;line-height:1.5}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+.btn.primary{background:var(--brand);color:#fff}.btn.ghost{background:#eef2ff;color:#3730a3}.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px}
+label{font-size:13px;color:var(--muted);font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal.open{display:flex}
+.sheet{background:#fff;border-radius:18px;max-width:680px;width:100%;max-height:90vh;overflow:auto;padding:20px}
+.stars{color:#f59e0b;letter-spacing:2px}
+.progress{height:8px;background:#eee;border-radius:999px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,#5b5bd6,#8b5cf6)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.toast{position:fixed;bottom:18px;right:18px;background:#111827;color:#fff;padding:12px 16px;border-radius:12px;display:none;z-index:99}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}@media(max-width:700px){.kpi{grid-template-columns:repeat(2,1fr)}}
+.kpi div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="top">
+<div class="logo"><span>CS</span>CampusSkill</div>
+<nav>
+<button data-tab="catalog" class="active">Каталог</button>
+<button data-tab="create">Создать воркшоп</button>
+<button data-tab="mentor">Кабинет ментора</button>
+<button data-tab="student">Кабинет участника</button>
+</nav>
+<div class="role"><button id="asStudent">👩 Участник</button><button id="asMentor">🎓 Ментор</button></div>
+</div></header>
+
+<div class="wrap">
+<div class="kpi">
+<div><b id="k1">6</b><br><small>воркшопов</small></div>
+<div><b id="k2">48</b><br><small>участников</small></div>
+<div><b>4.8</b><br><small>средний рейтинг</small></div>
+<div><b>12</b><br><small>навыков в тегах</small></div>
+</div>
+
+<!-- CATALOG -->
+<section id="tab-catalog">
+<div class="grid">
+<div class="card filters">
+<h3>Фильтры</h3>
+<label>Навык</label>
+<div class="chips" id="skillChips"></div>
+<p><label>Формат</label><select id="fFormat"><option value="">Любой</option><option>онлайн</option><option>офлайн</option></select></p>
+<p><label>Цена</label><select id="fPrice"><option value="">Любая</option><option value="free">Бесплатно</option><option value="paid">Платно</option></select></p>
+<p><label>Поиск</label><input id="fSearch" placeholder="Figma, Python, гитара..."></p>
+<button class="btn primary" onclick="renderList()">Применить</button>
+</div>
+<div>
+<div class="row" style="margin-bottom:12px"><h2 style="margin:0">Каталог воркшопов</h2><span class="meta" id="count"></span></div>
+<div class="list" id="list"></div>
+<div class="card" style="margin-top:14px"><h3>Рекомендации для вас</h3><div id="recs" class="row"></div></div>
+</div>
+</div>
+</section>
+
+<!-- CREATE -->
+<section id="tab-create" class="hidden">
+<div class="card"><h2>Создание воркшопа</h2>
+<div class="grid" style="grid-template-columns:1fr 1fr">
+<div><label>Название</label><input id="cTitle" value="Figma с нуля за 2 часа"></div>
+<div><label>Навык / тег</label><input id="cSkill" value="дизайн"></div>
+<div><label>Дата</label><input type="date" id="cDate" value="2026-12-10"></div>
+<div><label>Длительность, мин</label><input type="number" id="cDur" value="120"></div>
+<div><label>Макс. участников</label><input type="number" id="cMax" value="12"></div>
+<div><label>Формат</label><select id="cFormat"><option>офлайн</option><option>онлайн</option></select></div>
+<div><label>Цена</label><select id="cPrice"><option value="free">бесплатно</option><option value="paid">платно</option></select></div>
+<div><label>Требования</label><input id="cReq" value="Ноутбук, аккаунт Figma"></div>
+</div>
+<p><label>Описание и программа</label><textarea rows="3">1. Интерфейс 2. Автолейауты 3. Мини-проект: лендинг</textarea></p>
+<button class="btn primary" onclick="createWs()">Опубликовать воркшоп</button>
+</div>
+</section>
+
+<!-- MENTOR -->
+<section id="tab-mentor" class="hidden">
+<div class="card cab"><h2>Личный кабинет ментора — Никита, дизайн</h2>
+<div class="badges"><span class="badge">UX/UI · 3 года</span><span class="badge online">онлайн / офлайн</span><span class="badge free">бесплатно</span><span class="badge">★ 4.9 (34 отзыва)</span></div>
+<h3>Мои воркшопы</h3><table id="mentorTable"></table>
+<h3>Обратная связь</h3><div id="mentorFb"></div>
+</div>
+</section>
+
+<!-- STUDENT -->
+<section id="tab-student" class="hidden">
+<div class="card cab"><h2>Личный кабинет участника — Марсель</h2>
+<div class="row"><div style="flex:1"><b>Прогресс по навыкам</b><div>Python <div class="progress"><i style="width:65%"></i></div></div><div>Дизайн <div class="progress"><i style="width:40%"></i></div></div><div>Английский <div class="progress"><i style="width:80%"></i></div></div></div>
+<div style="flex:1"><b>Напоминания</b><div class="card">🔔 Figma с нуля — завтра в 18:00, ауд. 204<br>🔔 Python-боты — 12.12 в 19:00 онлайн</div></div></div>
+<h3>Предстоящие</h3><div id="upcoming" class="list"></div>
+<h3>История и отзывы</h3><div id="history"></div>
+</div>
+</section>
+</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const WS=[
+{id:1,title:"Python-боты за вечер",skill:"программирование",desc:"Пишем Telegram-бота на aiogram, деплой за 2 часа.",mentor:"Тимур · Python 4 года",format:"онлайн",price:"free",priceTxt:"бесплатно",date:"12.12 19:00",dur:"120 мин",max:20,booked:14,req:"Базовый Python",rating:"4.9",tags:["python","боты","backend"]},
+{id:2,title:"Figma с нуля за 2 часа",skill:"дизайн",desc:"Интерфейс, автолейауты, мини-проект лендинг.",mentor:"Никита · UX/UI 3 года",format:"офлайн",price:"free",priceTxt:"бесплатно",date:"10.12 18:00",dur:"120 мин",max:12,booked:12,req:"Ноутбук",rating:"4.8",tags:["figma","ui","лендинг"]},
+{id:3,title:"Разговорный английский: собеседования",skill:"языки",desc:"Мок-интервью, STAR-истории, фидбек.",mentor:"София · C1, 2 года",format:"онлайн",price:"paid",priceTxt:"500 ₽",date:"14.12 17:00",dur:"90 мин",max:10,booked:6,req:"Уровень A2+",rating:"4.9",tags:["english","career"]},
+{id:4,title:"Гитара: первые 5 аккордов",skill:"музыка",desc:"Постановка рук, бой, разбор песни.",mentor:"Данияр · 5 лет",format:"офлайн",price:"free",priceTxt:"бесплатно",date:"11.12 18:30",dur:"90 мин",max:8,booked:5,req:"Гитара (есть 3 spare)",rating:"5.0",tags:["гитара","музыка"]},
+{id:5,title:"Поке-боул и рамен за 60 минут",skill:"кулинария",desc:"Кулинарный воркшоп в общежитии, дегустация.",mentor:"Айгерим · шеф-любитель",format:"офлайн",price:"paid",priceTxt:"300 ₽",date:"13.12 19:00",dur:"60 мин",max:15,booked:9,req:"Фартук",rating:"4.7",tags:["еда","кулинария"]},
+{id:6,title:"Промпты и нейродизайн",skill:"дизайн",desc:"Midjourney + Figma: постер за час.",mentor:"Никита · UX/UI",format:"онлайн",price:"free",priceTxt:"бесплатно",date:"15.12 18:00",dur:"60 мин",max:30,booked:11,req:"-",rating:"4.8",tags:["ai","figma"]},
+];
+const skills=["все","программирование","дизайн","языки","музыка","кулинария"];
+let curSkill="все";
+const chips=document.getElementById('skillChips');
+skills.forEach(s=>{const b=document.createElement('button');b.className='chip'+(s==="все"?" active":"");b.textContent=s;b.onclick=()=>{curSkill=s;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));b.classList.add('active');renderList()};chips.appendChild(b)});
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2500)}
+function renderList(){
+const q=(document.getElementById('fSearch').value||"").toLowerCase();
+const ff=document.getElementById('fFormat').value, fp=document.getElementById('fPrice').value;
+const el=document.getElementById('list');el.innerHTML="";
+const out=WS.filter(w=>(curSkill==="все"||w.skill===curSkill)&&(!ff||w.format===ff)&&(!fp||w.price===fp)&&(!q||(w.title+w.desc+w.skill).toLowerCase().includes(q)));
+document.getElementById('count').textContent="· "+out.length+" найдено";
+out.forEach(w=>{
+const full=w.booked>=w.max;
+const d=document.createElement('div');d.className='card wcard';
+d.innerHTML=`<div class="cover">${w.skill} · ★ ${w.rating}</div>
+<b style="margin-top:8px">${w.title}</b>
+<div class="meta">${w.mentor}<br>${w.date} · ${w.dur} · ${w.format} · ${w.priceTxt}<br>👥 ${w.booked}/${w.max} ${full?"· мест нет, есть лист ожидания":""}</div>
+<div class="badges">${w.tags.map(t=>`<span class="badge">#${t}</span>`).join('')}</div>
+<div class="row"><button class="btn ghost" onclick='openCard(${w.id})'>Карточка</button>
+<button class="btn primary" onclick='book(${w.id})'>${full?"В лист ожидания":"Записаться"}</button></div>`;
+el.appendChild(d)});
+document.getElementById('recs').innerHTML=WS.slice(0,3).map(w=>`<button class="chip" onclick="openCard(${w.id})">${w.title} ★${w.rating}</button>`).join('');
+renderMentor();renderStudent();
+}
+function openCard(id){
+const w=WS.find(x=>x.id===id);
+document.getElementById('sheet').innerHTML=`<h2>${w.title}</h2>
+<div class="badges"><span class="badge">${w.skill}</span><span class="badge ${w.price}">${w.priceTxt}</span><span class="badge">${w.format}</span><span class="badge">★ ${w.rating}</span></div>
+<p><b>Ментор:</b> ${w.mentor}</p><p>${w.desc}</p>
+<p class="meta">📅 ${w.date} · ⏱ ${w.dur} · 👥 ${w.booked}/${w.max}<br>Требования: ${w.req}</p>
+<h4>Программа</h4><ol><li>Введение и цели</li><li>Практика в парах</li><li>Мини-проект + разбор</li></ol>
+<h4>Отзывы</h4><p class="stars">★★★★★</p><p class="meta">«Очень живо и по делу!» — Катя<br>«Разобрали мое портфолио» — Ильяс</p>
+<div class="row"><button class="btn primary" onclick='book(${w.id});closeM()'>Записаться → Подтверждение</button><button class="btn ghost" onclick="closeM()">Закрыть</button></div>`;
+document.getElementById('modal').classList.add('open');
+}
+function closeM(){document.getElementById('modal').classList.remove('open')}
+function book(id){
+const w=WS.find(x=>x.id===id);
+if(w.booked<w.max){w.booked++;toast("✅ Вы записаны! Подтверждение отправлено. Смотрите Личный кабинет.");}
+else{toast("⏳ Мест нет — вы в листе ожидания №"+(w.booked-w.max+1)+". Напомним при освобождении.");w.booked++}
+renderList();
+}
+function createWs(){
+const t=document.getElementById('cTitle').value;
+WS.push({id:Date.now(),title:t,skill:document.getElementById('cSkill').value,desc:"Новый воркшоп, программа добавлена ментором.",mentor:"Вы · ментор",format:document.getElementById('cFormat').value,price:document.getElementById('cPrice').value,priceTxt:document.getElementById('cPrice').value==="free"?"бесплатно":"платно",date:document.getElementById('cDate').value,dur:document.getElementById('cDur').value+" мин",max:+document.getElementById('cMax').value,booked:0,req:document.getElementById('cReq').value,rating:"5.0",tags:["new"]});
+toast("Воркшоп опубликован!");renderList();switchTab('catalog');
+}
+function renderMentor(){
+document.getElementById('mentorTable').innerHTML="<tr><th>Воркшоп</th><th>Участники</th><th>Статус</th></tr>"+WS.slice(1,4).map(w=>`<tr><td>${w.title}</td><td>${w.booked}/${w.max}</td><td>${w.booked>=w.max?"набор закрыт":"набор идёт"}</td></tr>`).join('');
+document.getElementById('mentorFb').innerHTML="<p>★ 5.0 «Супер подача!» ★ 4.8 «Хочу продолжение»</p>";
+}
+function renderStudent(){
+document.getElementById('upcoming').innerHTML=WS.slice(0,2).map(w=>`<div class="card"><b>${w.title}</b><div class="meta">${w.date} · ${w.format}</div><button class="btn ghost" onclick="toast('Напоминание включено!')">🔔 Напомнить</button></div>`).join('');
+document.getElementById('history').innerHTML=`<div class="card">Python-старт — пройден · <span class="stars">★★★★★</span> <button class="btn ghost" onclick="toast('Спасибо за отзыв! +10 к навыку Python')">Оставить отзыв</button></div>`;
+}
+function switchTab(n){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===n));["catalog","create","mentor","student"].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==n))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+document.getElementById('asStudent').onclick=()=>switchTab('student');
+document.getElementById('asMentor').onclick=()=>switchTab('mentor');
+renderList();
+</script>
+<script>window.__CF$cv$params={r:'a63e82857c50f10e',t:'MTc5NjI1ODMyMA==',u:'01a23956d15d70e793f9182ae7aaec40',ut:'yL4Lgnt9bp00dnC5G2oeao0PGzkMHhgYeWanWx5cfNY-1796258320-1.2.1.1-WWwgCvpuhhATLTllOASxoLNUd3WZsaUMVWAgaVR60ob6KY5DJdCsHP4TlqnV8dlgN3GmWLMevj6eF7UuaZ6Etp1ltbDr3EQmyoRqk3XxVE4',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a63e82857c50f10e',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
+</html>
